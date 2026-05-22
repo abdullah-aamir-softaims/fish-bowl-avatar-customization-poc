@@ -2,13 +2,15 @@ import { useState } from "react";
 import {
   ACCESSORIES,
   CREATURES,
-  SLOTS,
+  FACE_PARTS,
+  FACE_PART_LABELS,
+  FACE_PART_SLOTS,
   mergedAnchor,
   overrideKey,
   type AnchorOverride,
   type Equipped,
+  type FacePart,
   type OverrideMap,
-  type Slot,
 } from "../config/avatarConfig";
 
 type Field = keyof AnchorOverride;
@@ -24,13 +26,6 @@ const FIELDS: { key: Field; label: string; min: number; max: number; step: numbe
   { key: "rotateY",  label: "Persp H", min: -75,  max: 75,  step: 1 },
 ];
 
-const SLOT_LABELS: Record<Slot, string> = {
-  hat: "Hat",
-  glasses: "Glasses",
-  earrings: "Earrings",
-  hair: "Hair",
-};
-
 type Props = {
   creatureId: string;
   equipped: Equipped;
@@ -38,17 +33,20 @@ type Props = {
   onChange: (next: OverrideMap) => void;
 };
 
+const partHasEquipped = (part: FacePart, equipped: Equipped) =>
+  FACE_PART_SLOTS[part].some((slot) => {
+    const id = equipped[slot];
+    return id && ACCESSORIES[slot].some((a) => a.id === id);
+  });
+
 export function AnchorTuner({ creatureId, equipped, overrides, onChange }: Props) {
   const [copied, setCopied] = useState<string | null>(null);
   const creature = CREATURES.find((c) => c.id === creatureId);
   if (!creature) return null;
 
-  const activeSlots = SLOTS.filter((s) => {
-    const id = equipped[s];
-    return id && ACCESSORIES[s].some((a) => a.id === id);
-  });
+  const activeParts = FACE_PARTS.filter((p) => partHasEquipped(p, equipped));
 
-  if (activeSlots.length === 0) {
+  if (activeParts.length === 0) {
     return (
       <div className="tuner-empty">
         Equip an accessory to tune its anchor.
@@ -56,35 +54,35 @@ export function AnchorTuner({ creatureId, equipped, overrides, onChange }: Props
     );
   }
 
-  const setField = (slot: Slot, field: Field, value: number) => {
-    const k = overrideKey(creatureId, slot);
+  const setField = (part: FacePart, field: Field, value: number) => {
+    const k = overrideKey(creatureId, part);
     const current = overrides[k] ?? {};
     onChange({ ...overrides, [k]: { ...current, [field]: value } });
   };
 
-  const resetSlot = (slot: Slot) => {
-    const k = overrideKey(creatureId, slot);
-    const { [k]: _, ...rest } = overrides;
+  const resetPart = (part: FacePart) => {
+    const k = overrideKey(creatureId, part);
+    const rest = { ...overrides };
+    delete rest[k];
     onChange(rest);
   };
 
-  const copySlot = async (slot: Slot) => {
-    const merged = mergedAnchor(creature.anchors[slot], overrides[overrideKey(creatureId, slot)]);
+  const copyPart = async (part: FacePart) => {
+    const merged = mergedAnchor(creature.anchors[part], overrides[overrideKey(creatureId, part)]);
     const obj: Record<string, number> = {
       x: Math.round(merged.x),
       y: Math.round(merged.y),
       rotation: Math.round(merged.rotation),
       scale: Math.round(merged.scale * 100) / 100,
-      z: merged.z,
     };
     if (merged.skewX !== undefined && merged.skewX !== 0) obj.skewX = Math.round(merged.skewX);
     if (merged.skewY !== undefined && merged.skewY !== 0) obj.skewY = Math.round(merged.skewY);
     if (merged.rotateX !== undefined && merged.rotateX !== 0) obj.rotateX = Math.round(merged.rotateX);
     if (merged.rotateY !== undefined && merged.rotateY !== 0) obj.rotateY = Math.round(merged.rotateY);
     const json = JSON.stringify(obj).replace(/"(\w+)":/g, "$1: ").replace(/,/g, ", ");
-    await navigator.clipboard.writeText(`${slot}: ${json},`);
-    setCopied(slot);
-    setTimeout(() => setCopied((c) => (c === slot ? null : c)), 1500);
+    await navigator.clipboard.writeText(`${part}: ${json},`);
+    setCopied(part);
+    setTimeout(() => setCopied((c) => (c === part ? null : c)), 1500);
   };
 
   return (
@@ -92,19 +90,19 @@ export function AnchorTuner({ creatureId, equipped, overrides, onChange }: Props
       <p className="tuner-hint">
         Adjust live, then <strong>Copy</strong> to paste back into <code>avatarConfig.ts</code>.
       </p>
-      {activeSlots.map((slot) => {
-        const base = creature.anchors[slot];
-        const merged = mergedAnchor(base, overrides[overrideKey(creatureId, slot)]);
-        const dirty = overrides[overrideKey(creatureId, slot)] !== undefined;
+      {activeParts.map((part) => {
+        const base = creature.anchors[part];
+        const merged = mergedAnchor(base, overrides[overrideKey(creatureId, part)]);
+        const dirty = overrides[overrideKey(creatureId, part)] !== undefined;
         return (
-          <div key={slot} className="tuner-slot">
+          <div key={part} className="tuner-slot">
             <div className="tuner-slot-head">
-              <span className="tuner-slot-title">{SLOT_LABELS[slot]}</span>
+              <span className="tuner-slot-title">{FACE_PART_LABELS[part]}</span>
               <div className="tuner-slot-actions">
                 <button
                   type="button"
                   className="tuner-btn"
-                  onClick={() => resetSlot(slot)}
+                  onClick={() => resetPart(part)}
                   disabled={!dirty}
                   title="Revert to config defaults"
                 >
@@ -113,10 +111,10 @@ export function AnchorTuner({ creatureId, equipped, overrides, onChange }: Props
                 <button
                   type="button"
                   className="tuner-btn primary"
-                  onClick={() => copySlot(slot)}
-                  title="Copy this slot's anchor as JSON"
+                  onClick={() => copyPart(part)}
+                  title="Copy this anchor as JSON"
                 >
-                  {copied === slot ? "Copied!" : "Copy"}
+                  {copied === part ? "Copied!" : "Copy"}
                 </button>
               </div>
             </div>
@@ -131,7 +129,7 @@ export function AnchorTuner({ creatureId, equipped, overrides, onChange }: Props
                     max={f.max}
                     step={f.step}
                     value={value}
-                    onChange={(e) => setField(slot, f.key, Number(e.target.value))}
+                    onChange={(e) => setField(part, f.key, Number(e.target.value))}
                   />
                   <input
                     type="number"
@@ -140,7 +138,7 @@ export function AnchorTuner({ creatureId, equipped, overrides, onChange }: Props
                     step={f.step}
                     value={value}
                     className="tuner-number"
-                    onChange={(e) => setField(slot, f.key, Number(e.target.value))}
+                    onChange={(e) => setField(part, f.key, Number(e.target.value))}
                   />
                 </label>
               );

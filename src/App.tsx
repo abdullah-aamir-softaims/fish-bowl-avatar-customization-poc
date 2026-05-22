@@ -5,7 +5,9 @@ import { SlotPicker } from "./components/SlotPicker";
 import { AnchorTuner } from "./components/AnchorTuner";
 import {
   CREATURES,
-  SLOTS,
+  FACE_PARTS,
+  FACE_PART_LABELS,
+  FACE_PART_SLOTS,
   type Equipped,
   type OverrideMap,
 } from "./config/avatarConfig";
@@ -14,9 +16,9 @@ export default function App() {
   const [creatureId, setCreatureId] = useState(CREATURES[0].id);
   const [equipped, setEquipped] = useState<Equipped>({
     hat: null,
-    glasses: null,
-    earrings: null,
     hair: null,
+    glasses: null,
+    bowtie: null,
   });
   const [overrides, setOverrides] = useState<OverrideMap>({});
 
@@ -52,13 +54,30 @@ export default function App() {
 
           <section className="control-section">
             <h2>Accessories</h2>
-            {SLOTS.map((slot) => (
-              <SlotPicker
-                key={slot}
-                slot={slot}
-                selectedId={equipped[slot] ?? null}
-                onSelect={(id) => setEquipped((e) => ({ ...e, [slot]: id }))}
-              />
+            {FACE_PARTS.map((part) => (
+              <div key={part} className="face-part-group">
+                <h3 className="face-part-label">{FACE_PART_LABELS[part]}</h3>
+                {FACE_PART_SLOTS[part].map((slot) => (
+                  <SlotPicker
+                    key={slot}
+                    slot={slot}
+                    selectedId={equipped[slot] ?? null}
+                    onSelect={(id) =>
+                      setEquipped((e) => {
+                        // Only one accessory active per category: clear the
+                        // sibling slots in this face part when equipping one.
+                        const next = { ...e, [slot]: id };
+                        if (id !== null) {
+                          for (const sibling of FACE_PART_SLOTS[part]) {
+                            if (sibling !== slot) next[sibling] = null;
+                          }
+                        }
+                        return next;
+                      })
+                    }
+                  />
+                ))}
+              </div>
             ))}
           </section>
         </aside>

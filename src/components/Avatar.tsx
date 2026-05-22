@@ -3,6 +3,8 @@ import {
   ACCESSORIES,
   CREATURES,
   SLOTS,
+  SLOT_FACE_PART,
+  SLOT_Z,
   mergedAnchor,
   overrideKey,
   type CreatureDef,
@@ -59,9 +61,10 @@ export function Avatar({ creatureId, equipped, overrides }: Props) {
       {SLOTS.map((slot) => {
         const accessory = findAccessory(slot, equipped[slot]);
         if (!accessory) return null;
+        const part = SLOT_FACE_PART[slot];
         const a = mergedAnchor(
-          creature.anchors[slot],
-          overrides?.[overrideKey(creatureId, slot)],
+          creature.anchors[part],
+          overrides?.[overrideKey(creatureId, part)],
         );
         return (
           <img
@@ -73,7 +76,7 @@ export function Avatar({ creatureId, equipped, overrides }: Props) {
               left: a.x,
               top: a.y,
               transform: `translate(-50%, -50%) perspective(800px) rotateX(${a.rotateX ?? 0}deg) rotateY(${a.rotateY ?? 0}deg) rotate(${a.rotation}deg) skew(${a.skewX ?? 0}deg, ${a.skewY ?? 0}deg) scale(${a.scale})`,
-              zIndex: a.z,
+              zIndex: SLOT_Z[slot],
             }}
             draggable={false}
           />

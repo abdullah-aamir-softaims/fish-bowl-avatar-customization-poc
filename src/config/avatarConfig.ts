@@ -2,15 +2,53 @@ import rainbowFish from "../assets/creatures/rainbow-fish.png";
 import octopus from "../assets/creatures/octopus.png";
 import turtle from "../assets/creatures/turtle.png";
 
-export const SLOTS = ["hat", "glasses", "earrings", "hair"] as const;
+export const SLOTS = ["hat", "hair", "glasses", "bowtie"] as const;
 export type Slot = (typeof SLOTS)[number];
+
+export const SLOT_LABELS: Record<Slot, string> = {
+  hat: "Hat",
+  hair: "Hair",
+  glasses: "Glasses",
+  bowtie: "Bow Tie",
+};
+
+// Face-part categories group the accessory slots by where they sit on the creature.
+// Accessories are anchored per face part, so every slot in a category shares one anchor.
+export const FACE_PARTS = ["head", "eyes", "neck"] as const;
+export type FacePart = (typeof FACE_PARTS)[number];
+
+export const FACE_PART_LABELS: Record<FacePart, string> = {
+  head: "Head",
+  eyes: "Eyes",
+  neck: "Neck",
+};
+
+export const FACE_PART_SLOTS: Record<FacePart, Slot[]> = {
+  head: ["hat", "hair"],
+  eyes: ["glasses"],
+  neck: ["bowtie"],
+};
+
+export const SLOT_FACE_PART: Record<Slot, FacePart> = {
+  hat: "head",
+  hair: "head",
+  glasses: "eyes",
+  bowtie: "neck",
+};
+
+// Stacking order is per slot, independent of the shared face-part anchor.
+export const SLOT_Z: Record<Slot, number> = {
+  hair: 15,
+  glasses: 20,
+  bowtie: 22,
+  hat: 30,
+};
 
 export type Anchor = {
   x: number;
   y: number;
   rotation: number;
   scale: number;
-  z: number;
   skewX?: number;
   skewY?: number;
   rotateX?: number;
@@ -23,7 +61,7 @@ export type CreatureDef = {
   src: string;
   width: number;
   height: number;
-  anchors: Record<Slot, Anchor>;
+  anchors: Record<FacePart, Anchor>;
 };
 
 export type AccessoryOption = {
@@ -31,8 +69,6 @@ export type AccessoryOption = {
   label: string;
   src: string;
 };
-
-const Z = { body: 10, hair: 15, glasses: 20, earrings: 25, hat: 30 };
 
 export const CREATURES: CreatureDef[] = [
   {
@@ -42,28 +78,25 @@ export const CREATURES: CreatureDef[] = [
     width: 400,
     height: 400,
     anchors: {
-      hat: {
+      head: {
         x: 185,
         y: 32,
         rotation: -4,
         scale: 0.81,
-        z: 30,
         skewX: -16,
         skewY: 7,
         rotateX: 5,
         rotateY: -56,
       },
-      glasses: {
+      eyes: {
         x: 138,
         y: 157,
         rotation: 4,
         scale: 0.7,
-        z: 20,
         skewX: -12,
         skewY: -1,
       },
-      earrings: { x: 70, y: 200, rotation: 0, scale: 0.45, z: Z.earrings },
-      hair: { x: 115, y: 70, rotation: 0, scale: 0.8, z: Z.hair },
+      neck: { x: 138, y: 225, rotation: 0, scale: 0.5 },
     },
   },
   {
@@ -73,40 +106,27 @@ export const CREATURES: CreatureDef[] = [
     width: 400,
     height: 400,
     anchors: {
-      hat: {
+      head: {
         x: 226,
         y: 24,
         rotation: 0,
         scale: 1,
-        z: 30,
         skewX: -9,
         skewY: -1,
         rotateX: -9,
         rotateY: -28,
       },
-      glasses: {
+      eyes: {
         x: 175,
         y: 167,
         rotation: 10,
         scale: 0.89,
-        z: 20,
         skewX: -2,
         skewY: -1,
         rotateX: 9,
         rotateY: -37,
       },
-      earrings: {
-        x: 172,
-        y: 260,
-        rotation: -1,
-        scale: 0.37,
-        z: 25,
-        skewX: -13,
-        skewY: 2,
-        rotateX: 9,
-        rotateY: -34,
-      },
-      hair: { x: 200, y: 40, rotation: 0, scale: 1.0, z: Z.hair },
+      neck: { x: 175, y: 305, rotation: 0, scale: 0.55 },
     },
   },
   {
@@ -116,49 +136,26 @@ export const CREATURES: CreatureDef[] = [
     width: 400,
     height: 400,
     anchors: {
-      hat: {
+      head: {
         x: 215,
         y: 52,
         rotation: 13,
         scale: 0.75,
-        z: 30,
         skewX: -5,
         skewY: 23,
         rotateX: 54,
       },
-      glasses: {
+      eyes: {
         x: 157,
         y: 126,
         rotation: 10,
         scale: 0.75,
-        z: 20,
         skewX: -9,
         skewY: 8,
         rotateX: 12,
         rotateY: -10,
       },
-      earrings: {
-        x: 162,
-        y: 218,
-        rotation: 3,
-        scale: 0.27,
-        z: 25,
-        skewX: 8,
-        skewY: 5,
-        rotateX: 23,
-        rotateY: -28,
-      },
-      hair: {
-        x: 227,
-        y: 63,
-        rotation: 6,
-        scale: 1.08,
-        z: 12,
-        skewX: -16,
-        skewY: 35,
-        rotateX: 60,
-        rotateY: -11,
-      },
+      neck: { x: 160, y: 258, rotation: 0, scale: 0.5 },
     },
   },
 ];
@@ -173,12 +170,12 @@ const glassesFiles = import.meta.glob("../assets/accessories/glasses/*.png", {
   query: "?url",
   import: "default",
 }) as Record<string, string>;
-const earringsFiles = import.meta.glob("../assets/accessories/earrings/*.png", {
+const hairFiles = import.meta.glob("../assets/accessories/hair/*.png", {
   eager: true,
   query: "?url",
   import: "default",
 }) as Record<string, string>;
-const hairFiles = import.meta.glob("../assets/accessories/hair/*.png", {
+const bowtieFiles = import.meta.glob("../assets/accessories/bowtie/*.png", {
   eager: true,
   query: "?url",
   import: "default",
@@ -200,9 +197,9 @@ const toOptions = (files: Record<string, string>): AccessoryOption[] =>
 
 export const ACCESSORIES: Record<Slot, AccessoryOption[]> = {
   hat: toOptions(hatFiles),
-  glasses: toOptions(glassesFiles),
-  earrings: toOptions(earringsFiles),
   hair: toOptions(hairFiles),
+  glasses: toOptions(glassesFiles),
+  bowtie: toOptions(bowtieFiles),
 };
 
 export type Equipped = Partial<Record<Slot, string | null>>;
@@ -216,8 +213,8 @@ export type AnchorOverride = Partial<
 
 export type OverrideMap = Record<string, AnchorOverride>;
 
-export const overrideKey = (creatureId: string, slot: Slot) =>
-  `${creatureId}:${slot}`;
+export const overrideKey = (creatureId: string, part: FacePart) =>
+  `${creatureId}:${part}`;
 
 export const mergedAnchor = (
   base: Anchor,

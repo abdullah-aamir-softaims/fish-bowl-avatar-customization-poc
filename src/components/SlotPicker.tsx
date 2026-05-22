@@ -1,16 +1,9 @@
-import { ACCESSORIES, type Slot } from "../config/avatarConfig";
+import { ACCESSORIES, SLOT_LABELS, type Slot } from "../config/avatarConfig";
 
 type Props = {
   slot: Slot;
   selectedId: string | null;
   onSelect: (id: string | null) => void;
-};
-
-const SLOT_LABELS: Record<Slot, string> = {
-  hat: "Hat",
-  glasses: "Glasses",
-  earrings: "Earrings",
-  hair: "Hair",
 };
 
 export function SlotPicker({ slot, selectedId, onSelect }: Props) {

@@ -2,32 +2,44 @@
 
 Drop your pre-sliced transparent PNGs into the slot subfolders.
 
+Slots are grouped into **face-part categories** (see `FACE_PART_SLOTS` in
+`src/config/avatarConfig.ts`) for the picker UI:
+
+- **Head** — `hat`, `hair`
+- **Eyes** — `glasses`
+- **Neck** — `bowtie`
+
 ## Filenames expected by `src/config/avatarConfig.ts`
 
 ```
-hat/
+hat/        (Head)
   tophat.png
   crown.png
   beanie.png
-glasses/
+hair/       (Head)
+  mohawk.png
+  curly.png
+glasses/    (Eyes)
   round.png
   sunglasses.png
   heart.png
-earrings/
-  hoops.png
+bowtie/     (Neck)
   bow.png
-hair/
-  mohawk.png
-  curly.png
 ```
 
 You can add/remove options by editing `ACCESSORIES` in `src/config/avatarConfig.ts`.
 
-## Per-slot pivot guidance (keeps anchor config simple)
+## Per-face-part pivot guidance (keeps anchor config simple)
 
-- **Hat** — brim line ~70% down the canvas, horizontally centered.
-- **Glasses** — bridge centered (both x and y).
-- **Earrings** — one PNG containing both earrings; midpoint between them at canvas center.
-- **Hair** — hairline at bottom-center; hair extends upward.
+Accessories are anchored **per face part** (see `anchors` in `avatarConfig.ts`), so
+every slot in a category shares one anchor — e.g. `hat` and `hair` both use the
+**Head** anchor. Keep a consistent pivot across the slots in a category so the shared
+anchor lands them all in the right place.
 
-Recommended canvas: 256×256 transparent PNG. Consistent canvas + pivot per slot means one anchor entry per fish/slot covers every option in that slot.
+- **Head** (`hat`, `hair`) — pivot at the crown/hairline, horizontally centered; art extends upward.
+- **Eyes** (`glasses`) — bridge centered (both x and y).
+- **Neck** (`bowtie`) — knot centered (both x and y).
+
+Recommended canvas: 256×256 transparent PNG. Consistent canvas + pivot per category
+means one anchor entry per fish/face-part covers every option in that category. Stacking
+order stays per slot (`SLOT_Z`), so the hat still layers above the hair.

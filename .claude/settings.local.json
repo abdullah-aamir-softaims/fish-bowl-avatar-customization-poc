@@ -14,7 +14,11 @@
       "Bash(python3 -c \"from PIL import Image; print\\('PIL OK'\\)\")",
       "Bash(sips -g pixelWidth -g pixelHeight src/assets/accessory-sheet-source.png src/assets/creatures/*.png)",
       "Bash(npx tsc *)",
-      "Bash(npm run *)"
+      "Bash(npm run *)",
+      "Bash(git mv *)",
+      "Bash(git restore *)",
+      "Bash(git rm *)",
+      "Bash(echo \"=== lint exit: $? ===\")"
     ]
   }
 }
