@@ -78,25 +78,9 @@ export const CREATURES: CreatureDef[] = [
     width: 400,
     height: 400,
     anchors: {
-      head: {
-        x: 185,
-        y: 32,
-        rotation: -4,
-        scale: 0.81,
-        skewX: -16,
-        skewY: 7,
-        rotateX: 5,
-        rotateY: -56,
-      },
-      eyes: {
-        x: 138,
-        y: 157,
-        rotation: 4,
-        scale: 0.7,
-        skewX: -12,
-        skewY: -1,
-      },
-      neck: { x: 138, y: 225, rotation: 0, scale: 0.5 },
+      head: {x: 183, y: 42, rotation: 10, scale: 0.65, rotateX: 26, rotateY: -29},
+      eyes: {x: 138, y: 157, rotation: 4, scale: 0.7, skewX: -12, skewY: -1},
+      neck: {x: 138, y: 297, rotation: 0, scale: 0.26, rotateY: -39},
     },
   },
   {
@@ -126,7 +110,7 @@ export const CREATURES: CreatureDef[] = [
         rotateX: 9,
         rotateY: -37,
       },
-      neck: { x: 175, y: 305, rotation: 0, scale: 0.55 },
+      neck: {x: 175, y: 257, rotation: 0, scale: 0.29},
     },
   },
   {
@@ -155,7 +139,7 @@ export const CREATURES: CreatureDef[] = [
         rotateX: 12,
         rotateY: -10,
       },
-      neck: { x: 160, y: 258, rotation: 0, scale: 0.5 },
+      neck: {x: 160, y: 223, rotation: 6, scale: 0.23},
     },
   },
 ];
